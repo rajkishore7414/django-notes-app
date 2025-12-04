@@ -13,6 +13,7 @@ services:
 
   mysql:
     image: mysql
+    container_name: mysql
     ports:
       - "3306:3306"
     environment:
@@ -23,6 +24,12 @@ services:
     networks:
       - notes-app
     restart: always
+    healthcheck:
+      test: "CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
 
   django:
     build:
