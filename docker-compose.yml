@@ -12,6 +12,32 @@ services:
     restart: always
     depends_on: up
 
+  mysql:
+    image: mysql
+    ports:
+      - "3306:3306"
+    envirmonment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: test_db
+    volumes:
+      - mysql-data:/var/lib/mysql
+    network:
+      - notes-app
+    restart: always
+
+version: "3.8"
+
+services:
+  ngnix:
+    build:
+      context: ./nginx
+    container_name: ngnix
+    ports:
+      - "80:80"
+    networks:
+      - notes-app
+    restart: always
+    depends_on: up
 
   mysql:
     image: mysql
@@ -29,19 +55,19 @@ services:
   django:
     build:
       context: .
-      container_name: django_cont
-      command: sh -c "python manage.py migrate --no-input && gunicorn notesapp.wsgi --bind 0.0.0.0:8000"
-      ports:
-        - "8000:8000"
-      env_file:
-        - ".env"
-      restart: always
-      depends_on:
-        - mysql
-
+    container_name: django_cont
+    command: sh -c "python manage.py migrate --no-input && gunicorn notesapp.wsgi --bind 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    env_file:
+      - ".env"
+    restart: always
+    depends_on:
+      - mysql
 
 volumes:
   mysql-data:
 
 networks:
   notes-app:
+
