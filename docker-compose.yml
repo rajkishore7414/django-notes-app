@@ -10,6 +10,7 @@ services:
     networks:
       - notes-app
     restart: always
+    depends_on: up
 
 
   mysql:
@@ -34,7 +35,9 @@ services:
         - "8000:8000"
       env_file:
         - ".env"
-      restart" always
+      restart: always
+      depends_on:
+        - mysql
 
 
 volumes:
